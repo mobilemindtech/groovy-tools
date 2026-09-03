@@ -42,7 +42,7 @@ class Matcher {
 
         def option = this.options.findResult { k, f ->
             def test = k instanceof Closure ? k.call(value) : k
-            if (test instanceof Class && target.getClass() == test) f
+            if (test instanceof Class && target.getClass().isAssignableFrom(test)) f
             else if (test instanceof Collection && test.contains(value)) f
             else if (test == target) f
             else null

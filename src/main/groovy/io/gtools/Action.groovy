@@ -276,7 +276,7 @@ class Action {
     }
 
     /**
-     * Catch validation errors
+     * Catch validation with a list of errors
      * @param f
      * @return
      */
