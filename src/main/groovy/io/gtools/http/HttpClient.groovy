@@ -324,7 +324,7 @@ class HttpClient {
                 builder.POST(HttpRequest.BodyPublishers.ofString(payload))
                 break
             case Method.PUT:
-                builder.PUT(HttpRequest.BodyPublishers.ofString(JsonOutput.toJson(payload)))
+                builder.PUT(HttpRequest.BodyPublishers.ofString(payload))
                 break
             case Method.DELETE:
                 builder.DELETE()
