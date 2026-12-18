@@ -10,6 +10,7 @@ import gio.core.Result
 import groovy.util.logging.Slf4j
 
 import java.net.http.HttpRequest
+import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.net.http.HttpRequest as JavaHttpRequest
 import java.net.http.HttpResponse as JavaHttpResponse
@@ -72,6 +73,8 @@ class HttpClient {
     String url
     boolean debug
     Map<String, Object> headers = [:]
+    /** Limite para conectar e para receber a resposta. Sem valor, espera indefinidamente */
+    Integer timeoutMs
     Closure success
     Closure error
     Closure executor
@@ -213,7 +216,7 @@ class HttpClient {
 
         debugRequest()
 
-        final client = JavaHttpClient.newHttpClient()
+        final client = newClient()
         final builder = createRequestBuilder()
         final request = builder.build()
         final resp = client
@@ -233,7 +236,7 @@ class HttpClient {
 
         final future = new CompletableFuture<HttpResponse>()
 
-        final client = JavaHttpClient.newHttpClient()
+        final client = newClient()
         final builder = createRequestBuilder()
         final request = builder.build()
         final handler = bodyHandler ?:
@@ -278,9 +281,17 @@ class HttpClient {
             statusCode: response.statusCode())
     }
 
+    private JavaHttpClient newClient() {
+        timeoutMs ?
+            JavaHttpClient.newBuilder().connectTimeout(Duration.ofMillis(timeoutMs)).build() :
+            JavaHttpClient.newHttpClient()
+    }
+
     private JavaHttpRequest.Builder createRequestBuilder(){
         final builder =  JavaHttpRequest.newBuilder()
             .uri(URI.create(url))
+
+        if (timeoutMs) builder.timeout(Duration.ofMillis(timeoutMs))
 
         headers.each {k, v -> builder.setHeader(k, "$v") }
 
