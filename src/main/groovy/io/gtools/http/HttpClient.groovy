@@ -10,7 +10,9 @@ import gio.core.Result
 import groovy.util.logging.Slf4j
 
 import java.net.http.HttpRequest
+import java.time.Duration
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
 import java.net.http.HttpRequest as JavaHttpRequest
 import java.net.http.HttpResponse as JavaHttpResponse
 import java.net.http.HttpClient as JavaHttpClient
@@ -72,6 +74,8 @@ class HttpClient {
     String url
     boolean debug
     Map<String, Object> headers = [:]
+    /** Limite para conectar e para receber a resposta. Sem valor, espera indefinidamente */
+    Integer timeoutMs
     Closure success
     Closure error
     Closure executor
@@ -213,7 +217,7 @@ class HttpClient {
 
         debugRequest()
 
-        final client = JavaHttpClient.newHttpClient()
+        final client = newClient()
         final builder = createRequestBuilder()
         final request = builder.build()
         final resp = client
@@ -233,7 +237,7 @@ class HttpClient {
 
         final future = new CompletableFuture<HttpResponse>()
 
-        final client = JavaHttpClient.newHttpClient()
+        final client = newClient()
         final builder = createRequestBuilder()
         final request = builder.build()
         final handler = bodyHandler ?:
@@ -278,9 +282,23 @@ class HttpClient {
             statusCode: response.statusCode())
     }
 
+    // Clientes compartilhados: cada JavaHttpClient tem a própria thread de seleção e o próprio pool de
+    // conexões. O timeout de conexão é do cliente, então há um por valor de timeoutMs (0 = sem limite)
+    private static final Map<Integer, JavaHttpClient> CLIENTES = new ConcurrentHashMap<>()
+
+    private JavaHttpClient newClient() {
+        CLIENTES.computeIfAbsent(timeoutMs ?: 0) { Integer ms ->
+            ms ?
+                JavaHttpClient.newBuilder().connectTimeout(Duration.ofMillis(ms)).build() :
+                JavaHttpClient.newHttpClient()
+        }
+    }
+
     private JavaHttpRequest.Builder createRequestBuilder(){
         final builder =  JavaHttpRequest.newBuilder()
             .uri(URI.create(url))
+
+        if (timeoutMs) builder.timeout(Duration.ofMillis(timeoutMs))
 
         headers.each {k, v -> builder.setHeader(k, "$v") }
 
@@ -324,7 +342,7 @@ class HttpClient {
                 builder.POST(HttpRequest.BodyPublishers.ofString(payload))
                 break
             case Method.PUT:
-                builder.PUT(HttpRequest.BodyPublishers.ofString(JsonOutput.toJson(payload)))
+                builder.PUT(HttpRequest.BodyPublishers.ofString(payload))
                 break
             case Method.DELETE:
                 builder.DELETE()

@@ -1,7 +1,7 @@
 package io.gtools.errors
 
-class ResourceNotFoundException extends Exception{
-    ResourceNotFoundException(String message){
+class ResourceNotFoundException extends RuntimeException {
+    ResourceNotFoundException(String message) {
         super(message)
     }
 }
