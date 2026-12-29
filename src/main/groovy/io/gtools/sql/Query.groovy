@@ -367,7 +367,7 @@ class Query {
 
     private <T> T fillEntity(Class<T> clazz, GroovyRowResult row) {
         final result = clazz.getConstructor().newInstance() as T
-        final fields = clazz.properties.declaredFields as List<Field>
+        final fields = clazz.declaredFields as List<Field>
         row.keySet().each { col ->
 
             final rowValue = row[col]
