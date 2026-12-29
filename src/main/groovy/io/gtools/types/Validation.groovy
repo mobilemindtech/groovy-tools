@@ -55,4 +55,8 @@ abstract class Validation {
         }
     }
 
+    static ValidationException exn(String message){
+        new ValidationException(message)
+    }
+
 }
