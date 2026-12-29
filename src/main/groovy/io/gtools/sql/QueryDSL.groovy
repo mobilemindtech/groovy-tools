@@ -6,7 +6,7 @@ import groovy.util.logging.Slf4j
 
 @Slf4j
 class QueryDSL {
-    
+
     static class CompiledQuery {
         String sql
         List args
@@ -32,32 +32,32 @@ class QueryDSL {
 
     static enum CondTyp {
         Eq,
-        Ne,
-        Lte,
-        Gte,
-        Gt,
-        Lt,
-        Exists,
-        NotExists,
-        In,
-        NotIn,
-        Like,
-        ILike,
-        Between,
-        And,
-        Or,
-        Col,
-        On,
-        Having,
-        Is,
-        IsNot
+            Ne,
+            Lte,
+            Gte,
+            Gt,
+            Lt,
+            Exists,
+            NotExists,
+            In,
+            NotIn,
+            Like,
+            ILike,
+            Between,
+            And,
+            Or,
+            Col,
+            On,
+            Having,
+            Is,
+            IsNot
     }
 
     enum JoinType {
         Left,
-        Right,
-        Cross,
-        Inner
+            Right,
+            Cross,
+            Inner
     }
 
     static class Table {
@@ -1608,10 +1608,10 @@ class QueryDSL {
 
         }
 
-        def table = "$table.name "
+        def table = "${this.table.name} "
 
         if (this.table.alias)
-            table += "${table.alias} "
+            table += "${this.table.alias} "
 
         def query = new StringBuilder("SELECT ")
                 .append(cols)
