@@ -169,8 +169,17 @@ class QueryDSL {
     private boolean dslApplied = false
 
     QueryDSL(Closure computation) {
-        this.computation = computation
-        this.computation.delegate = this
+        this.computation = bind(computation)
+    }
+
+    /**
+     * DELEGATE_FIRST: num bloco aninhado (join, exists, and, or, inList) o bloco de fora também responde a eq, from,
+     * select...; com a estratégia padrão as condições iam para a consulta de fora.
+     */
+    private Closure bind(Closure closure) {
+        closure.delegate = this
+        closure.resolveStrategy = Closure.DELEGATE_FIRST
+        closure
     }
 
     static synchronized QueryDSL sql(@DelegatesTo(QueryDSL) Closure computation) {
@@ -596,8 +605,7 @@ class QueryDSL {
      * @return
      */
     QueryDSL where(@DelegatesTo(QueryDSL) Closure closure) {
-        closure.delegate = this
-        this.whereClosure = closure
+        this.whereClosure = bind(closure)
         this
     }
 
