@@ -1,13 +1,14 @@
 package io.gtools.sql
 
 import groovy.util.logging.Slf4j
-//import org.hibernate.engine.jdbc.internal.BasicFormatterImpl
 
+//import org.hibernate.engine.jdbc.internal.BasicFormatterImpl
 
 @Slf4j
 class QueryDSL {
 
     static class CompiledQuery {
+
         String sql
         List args
 
@@ -15,22 +16,27 @@ class QueryDSL {
 
         String toString() {
             def formatted = SqlFormatter.format(sql)
-            "SQL: ${formatted} ARGS: ${args.collect { "$it" }.join(",")}"
+            "SQL: ${formatted} ARGS: ${args.collect { "$it" }.join(',')}"
         }
 
     }
 
     static class CompiledCondition {
+
         String sql
         CondTyp typ
+
     }
 
     static class CompiledConditions {
+
         List<CompiledCondition> conditions
         List args
+
     }
 
     static enum CondTyp {
+
         Eq,
             Ne,
             Lte,
@@ -51,77 +57,103 @@ class QueryDSL {
             Having,
             Is,
             IsNot
+
     }
 
     enum JoinType {
+
         Left,
             Right,
             Cross,
             Inner
+
     }
 
     static class Table {
+
         String name
         String alias
+
     }
 
     static class Join {
+
         String table
         String alias
         JoinType joinType
         QueryDSL dsl
         On on
+
     }
 
     static class Column {
+
         String name
         String alias
+
     }
 
     static interface Cond {
+
         CondTyp getTyp()
+
     }
 
     static class CondVal implements Cond {
+
         CondTyp typ
         Object value
+
     }
 
     static class CondVals implements Cond {
+
         CondTyp typ
         Object values = []
+
     }
 
     static class Condition {
+
         CondTyp typ = CondTyp.And // and or or
         Column col
         Cond cond
+
     }
 
     static class OrderBy {
+
         String col
         String order
+
     }
 
     static class On {
+
         String colLeft
         String colRight
+
     }
 
     static class Col {
+
         String name
         String alias
+
     }
 
     static class CustomColumn extends Column {
+
         String value
+
     }
 
     static class Having {
+
         Column col
         Cond val
-    }
 
+    }
 
     private Table table
     private List<Column> columns = []
@@ -190,7 +222,7 @@ class QueryDSL {
             } else if (it instanceof CustomColumn) {
                 this.columns << it
             } else {
-                def sp = it.toString().split(" ")
+                def sp = it.toString().split(' ')
                 if (sp.length > 1) {
                     this.columns << new Column(name: sp[0], alias: sp[1])
                 } else {
@@ -207,7 +239,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn sum(String colName, String alias = "") {
+    CustomColumn sum(String colName, String alias = '') {
         new CustomColumn(value: "SUM($colName)", alias: alias)
     }
 
@@ -217,7 +249,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn min(String colName, String alias = "") {
+    CustomColumn min(String colName, String alias = '') {
         new CustomColumn(value: "MIN($colName)", alias: alias)
     }
 
@@ -227,7 +259,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn max(String colName, String alias = "") {
+    CustomColumn max(String colName, String alias = '') {
         new CustomColumn(value: "MAX($colName)", alias: alias)
     }
 
@@ -237,7 +269,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn avg(String colName, String alias = "") {
+    CustomColumn avg(String colName, String alias = '') {
         new CustomColumn(value: "AVG($colName)", alias: alias)
     }
 
@@ -247,7 +279,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn count(String colName, String alias = "") {
+    CustomColumn count(String colName, String alias = '') {
         new CustomColumn(value: "COUNT($colName)", alias: alias)
     }
 
@@ -257,7 +289,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn distinct(String colName, String alias = "") {
+    CustomColumn distinct(String colName, String alias = '') {
         new CustomColumn(value: "DISTINCT($colName)", alias: alias)
     }
 
@@ -267,7 +299,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn date(String colName, String alias = "") {
+    CustomColumn date(String colName, String alias = '') {
         new CustomColumn(value: "DATE($colName)", alias: alias)
     }
 
@@ -277,7 +309,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn day(String colName, String alias = "") {
+    CustomColumn day(String colName, String alias = '') {
         new CustomColumn(value: "DAY($colName)", alias: alias)
     }
 
@@ -287,7 +319,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn dayName(String colName, String alias = "") {
+    CustomColumn dayName(String colName, String alias = '') {
         new CustomColumn(value: "DAYNAME($colName)", alias: alias)
     }
 
@@ -297,7 +329,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn month(String colName, String alias = "") {
+    CustomColumn month(String colName, String alias = '') {
         new CustomColumn(value: "MONTH($colName)", alias: alias)
     }
 
@@ -307,7 +339,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn monthName(String colName, String alias = "") {
+    CustomColumn monthName(String colName, String alias = '') {
         new CustomColumn(value: "MONTHNAME($colName)", alias: alias)
     }
 
@@ -317,7 +349,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn year(String colName, String alias = "") {
+    CustomColumn year(String colName, String alias = '') {
         new CustomColumn(value: "YEAR($colName)", alias: alias)
     }
 
@@ -327,7 +359,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn hour(String colName, String alias = "") {
+    CustomColumn hour(String colName, String alias = '') {
         new CustomColumn(value: "HOUR($colName)", alias: alias)
     }
 
@@ -337,7 +369,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn minute(String colName, String alias = "") {
+    CustomColumn minute(String colName, String alias = '') {
         new CustomColumn(value: "MINUTE($colName)", alias: alias)
     }
 
@@ -346,8 +378,8 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn currtime(String alias = "") {
-        new CustomColumn(value: "currtime()", alias: alias)
+    CustomColumn currtime(String alias = '') {
+        new CustomColumn(value: 'currtime()', alias: alias)
     }
 
     /**
@@ -356,7 +388,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn raw(String val, String alias = "") {
+    CustomColumn raw(String val, String alias = '') {
         new CustomColumn(value: val, alias: alias)
     }
 
@@ -365,8 +397,8 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn currdate(String alias = "") {
-        new CustomColumn(value: "CURDATE()", alias: alias)
+    CustomColumn currdate(String alias = '') {
+        new CustomColumn(value: 'CURDATE()', alias: alias)
     }
 
     /**
@@ -376,7 +408,7 @@ class QueryDSL {
      * @param alias
      * @return
      */
-    CustomColumn dateFormat(String colName, String format, String alias = "") {
+    CustomColumn dateFormat(String colName, String format, String alias = '') {
         new CustomColumn(value: "DATE_FORMAT($colName, '$format')", alias: alias)
     }
 
@@ -386,7 +418,7 @@ class QueryDSL {
      * @return
      */
     QueryDSL from(String table) {
-        from(table, "")
+        from(table, '')
     }
 
     /**
@@ -437,7 +469,6 @@ class QueryDSL {
         this.joins << new Join(table: table, alias: alias, joinType: JoinType.Left, on: on)
         this
     }
-
 
     /**
      * Create right join with custom where
@@ -640,7 +671,6 @@ class QueryDSL {
         where(colName, eq(val), closure)
     }
 
-
     /**
      * SQL condition
      * <pre>
@@ -819,7 +849,6 @@ class QueryDSL {
     CondVal gte(Object value) {
         new CondVal(typ: CondTyp.Gte, value: value)
     }
-
 
     /**
      * <pre>
@@ -1140,7 +1169,6 @@ class QueryDSL {
         where(colName, notInList(value))
     }
 
-
     /**
      * SQL like
      * <pre>
@@ -1216,7 +1244,7 @@ class QueryDSL {
      */
     On on(String colLeft, String colRight) {
         new On(colLeft: colLeft, colRight: colRight)
-        //new CondVal(typ: CondTyp.On, value: )
+    //new CondVal(typ: CondTyp.On, value: )
     }
 
     /**
@@ -1225,7 +1253,7 @@ class QueryDSL {
      * @param order asc or desc
      * @return
      */
-    QueryDSL orderBy(String colName, String order = "asc") {
+    QueryDSL orderBy(String colName, String order = 'asc') {
         this.orders << new OrderBy(col: colName, order: order)
         this
     }
@@ -1297,60 +1325,59 @@ class QueryDSL {
     }
 
     private List makeCondition(Condition conditon) {
-
         def args = []
 
         def cond = new StringBuilder()
 
         switch (conditon.cond.typ) {
             case CondTyp.Eq:
-                cond << makeColName(conditon.col) << " = "
+                cond << makeColName(conditon.col) << ' = '
                 break
             case CondTyp.Is:
-                cond << makeColName(conditon.col) << " IS "
+                cond << makeColName(conditon.col) << ' IS '
                 break
             case CondTyp.IsNot:
-                cond << makeColName(conditon.col) << " IS NOT "
+                cond << makeColName(conditon.col) << ' IS NOT '
                 break
             case CondTyp.Ne:
-                cond << makeColName(conditon.col) << " <> "
+                cond << makeColName(conditon.col) << ' <> '
                 break
             case CondTyp.Gt:
-                cond << makeColName(conditon.col) << " > "
+                cond << makeColName(conditon.col) << ' > '
                 break
             case CondTyp.Gte:
-                cond << makeColName(conditon.col) << " >= "
+                cond << makeColName(conditon.col) << ' >= '
                 break
             case CondTyp.Lt:
-                cond << makeColName(conditon.col) << " < "
+                cond << makeColName(conditon.col) << ' < '
                 break
             case CondTyp.Lte:
-                cond << makeColName(conditon.col) << " <= "
+                cond << makeColName(conditon.col) << ' <= '
                 break
             case CondTyp.Exists:
                 if (conditon.col)
                     cond << makeColName(conditon.col)
-                cond << " EXISTS "
+                cond << ' EXISTS '
                 break
             case CondTyp.NotExists:
                 if (conditon.col)
                     cond << makeColName(conditon.col)
-                cond << " NOT EXISTS "
+                cond << ' NOT EXISTS '
                 break
             case CondTyp.In:
-                cond << makeColName(conditon.col) << " IN "
+                cond << makeColName(conditon.col) << ' IN '
                 break
             case CondTyp.NotIn:
-                cond << makeColName(conditon.col) << " NOT IN "
+                cond << makeColName(conditon.col) << ' NOT IN '
                 break
             case CondTyp.Like:
-                cond << makeColName(conditon.col) << " LIKE "
+                cond << makeColName(conditon.col) << ' LIKE '
                 break
             case CondTyp.ILike:
-                cond << "UPPER(" << conditon.col.name << ")" << " LIKE "
+                cond << 'UPPER(' << conditon.col.name << ')' << ' LIKE '
                 break
             case CondTyp.Between:
-                cond << makeColName(conditon.col) << " BETWEEN "
+                cond << makeColName(conditon.col) << ' BETWEEN '
                 break
             case CondTyp.And:
             case CondTyp.Or:
@@ -1377,23 +1404,23 @@ class QueryDSL {
                 compiled = dsl.compileConditions(compiledConditions.conditions)
                 args.addAll(compiledConditions.args)
             }
-            cond.append("(")
+            cond.append('(')
                     .append(compiled)
-                    .append(") ")
+                    .append(') ')
         }
 
         switch (conditon.cond.typ) {
             case CondTyp.Between:
-                cond.append("? AND ? ")
+                cond.append('? AND ? ')
                 args.addAll((conditon.cond as CondVals).values)
                 break
             case CondTyp.In:
             case CondTyp.NotIn:
                 if (conditon.cond instanceof CondVals) {
                     def condVals = conditon.cond as CondVals
-                    cond.append("(")
-                            .append(condVals.values.collect { "?" }.join(","))
-                            .append(") ")
+                    cond.append('(')
+                            .append(condVals.values.collect { '?' }.join(','))
+                            .append(') ')
                     args.addAll(condVals.values)
                 } else if (conditon.cond instanceof CondVal) {
                     compileDsl(conditon.cond as CondVal)
@@ -1402,7 +1429,7 @@ class QueryDSL {
                 }
                 break
             case CondTyp.ILike:
-                cond.append("UPPER(?) ")
+                cond.append('UPPER(?) ')
                 args << (conditon.cond as CondVal).value
                 break
             case CondTyp.Exists:
@@ -1413,7 +1440,7 @@ class QueryDSL {
                 break
             case CondTyp.On:
                 def vals = (conditon.cond as CondVals).values
-                cond.append(vals[0]).append(" = ").append(vals[1])
+                cond.append(vals[0]).append(' = ').append(vals[1])
                 break
             default:
                 def val = (conditon.cond as CondVal).value
@@ -1423,13 +1450,13 @@ class QueryDSL {
                     switch (valCond.typ) {
                         case CondTyp.Col:
                         case CondTyp.On:
-                            cond.append(valCond.value).append(" ")
+                            cond.append(valCond.value).append(' ')
                             isCol = true
                     }
                 }
 
                 if (!isCol) {
-                    cond.append("? ")
+                    cond.append('? ')
                     args << val
                 }
         }
@@ -1438,7 +1465,6 @@ class QueryDSL {
     }
 
     private CompiledConditions makeConditions() {
-
         this.applyDsl()
 
         def args = []
@@ -1468,12 +1494,12 @@ class QueryDSL {
 
         if (conds) {
             if (this.completeQuery)
-                whereSql << " WHERE "
+                whereSql << ' WHERE '
 
             whereSql << conds.first().sql
 
             for (def it in conds.drop(1)) {
-                def op = it.typ == CondTyp.Or ? "OR" : "AND"
+                def op = it.typ == CondTyp.Or ? 'OR' : 'AND'
                 whereSql << "$op " << it.sql
             }
         }
@@ -1485,19 +1511,18 @@ class QueryDSL {
         def joinList = new StringBuilder()
         def args = []
         for (def it in this.joins) {
-
             switch (it.joinType) {
                 case JoinType.Left:
-                    joinList.append(" LEFT JOIN ")
+                    joinList.append(' LEFT JOIN ')
                     break
                 case JoinType.Right:
-                    joinList.append(" RIGHT JOIN ")
+                    joinList.append(' RIGHT JOIN ')
                     break
                 case JoinType.Inner:
-                    joinList.append(" INNER JOIN ")
+                    joinList.append(' INNER JOIN ')
                     break
                 case JoinType.Cross:
-                    joinList.append(" CROSS JOIN ")
+                    joinList.append(' CROSS JOIN ')
                     break
             }
 
@@ -1509,14 +1534,14 @@ class QueryDSL {
             joinList.append(table)
 
             if (it.on) {
-                joinList.append(" ON ")
+                joinList.append(' ON ')
                         .append(it.on.colLeft)
-                        .append(" = ")
+                        .append(' = ')
                         .append(it.on.colRight)
             } else {
                 def conditions = it.dsl.makeConditions()
                 def compiled = it.dsl.compileConditions(conditions.conditions)
-                joinList.append(" ON ")
+                joinList.append(' ON ')
                         .append(compiled)
                 args.addAll(conditions.args)
             }
@@ -1533,7 +1558,7 @@ class QueryDSL {
     }
 
     private String makeColName(String col) {
-        if (table?.alias && !col.contains("."))
+        if (table?.alias && !col.contains('.'))
             return "${table.alias}.$col"
         col
     }
@@ -1541,7 +1566,7 @@ class QueryDSL {
     private String compileColumns() {
         def cols = []
         for (def it in this.columns) {
-            def col = ""
+            def col = ''
             if (it instanceof CustomColumn) {
                 col = (it as CustomColumn).value
                 if (it.alias)
@@ -1555,12 +1580,10 @@ class QueryDSL {
                 cols << makeColName(col)
             }
         }
-        cols.join(", ")
+        cols.join(', ')
     }
 
     CompiledQuery compile() {
-
-
         def compiledConditions = this.makeConditions()
 
         def cols = this.compileColumns()
@@ -1571,8 +1594,8 @@ class QueryDSL {
         def joins = compileJoins()
 
         def whereSql = compileConditions(conds)
-        def limitSql = ""
-        def offsetSql = ""
+        def limitSql = ''
+        def offsetSql = ''
         def orderBy = new StringBuilder()
         def groupBy = new StringBuilder()
         def having = new StringBuilder()
@@ -1590,33 +1613,32 @@ class QueryDSL {
         }
 
         if (this.orders) {
-            orderBy << " ORDER BY " << this.orders
+            orderBy << ' ORDER BY ' << this.orders
                     .collect { "$it.col $it.order" }
-                    .join(", ").trim() << " "
+                    .join(', ').trim() << ' '
         }
 
         if (this.groups) {
-            groupBy << " GROUP BY " << this.groups.join(", ") << " "
+            groupBy << ' GROUP BY ' << this.groups.join(', ') << ' '
         }
 
         if (this._having) {
-            having.append(" HAVING ")
+            having.append(' HAVING ')
             def result = makeCondition(
                     new Condition(typ: CondTyp.Having, cond: this._having.val, col: this._having.col))
             having.append(result[0])
             args.addAll(result[1])
-
         }
 
-        def table = "${this.table.name} "
+        def tableName = "${table.name} "
 
-        if (this.table.alias)
-            table += "${this.table.alias} "
+        if (table.alias)
+            tableName += "${table.alias} "
 
-        def query = new StringBuilder("SELECT ")
+        def query = new StringBuilder('SELECT ')
                 .append(cols)
-                .append(" FROM ")
-                .append(table)
+                .append(' FROM ')
+                .append(tableName)
                 .append(joins.sql)
                 .append(whereSql.toString())
                 .append(groupBy.toString())
@@ -1625,7 +1647,7 @@ class QueryDSL {
                 .append(limitSql)
                 .append(offsetSql)
 
-
         return new CompiledQuery(sql: query.toString(), args: args)
     }
+
 }
