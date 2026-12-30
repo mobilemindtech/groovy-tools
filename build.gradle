@@ -10,11 +10,8 @@ plugins {
 
 repositories {
     mavenLocal()
-
-    maven {
-        url = uri('https://repo.maven.apache.org/maven2/')
-        maven { url "https://raw.githubusercontent.com/mobilemindtech/m2/master" }
-    }
+    mavenCentral()
+    maven { url = 'https://raw.githubusercontent.com/mobilemindtech/m2/master' }
 }
 
 dependencies {
@@ -23,10 +20,9 @@ dependencies {
     implementation libs.groovy.sql
     implementation libs.gson
     implementation libs.slf4j
-    //implementation libs.gio
-    //implementation libs.gio.ast
-    implementation project(':gio')
-    implementation project(':gio-ast')
+    // projetos do groovy-io, no build do gym-web ou ao lado deste (settings.gradle); sem eles, os publicados
+    implementation findProject(':gio') ?: libs.gio
+    implementation findProject(':gio-ast') ?: libs.gio.ast
 }
 
 group = 'io.gtools'
@@ -34,7 +30,7 @@ version = '0.0.1'
 description = 'Groovy tools'
 
 java {
-    java.sourceCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_26
 }
 
 publishing {

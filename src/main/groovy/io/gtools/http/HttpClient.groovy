@@ -352,6 +352,9 @@ class HttpClient {
     }
 
     private String getPayload() {
+        // sem corpo: requisição vazia (o Gson mandaria o texto null)
+        if(body == null) return ''
+
         def payload = body
 
         if(requestContentType == ContentType.JSON && !(body instanceof String)) {
